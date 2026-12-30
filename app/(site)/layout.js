@@ -17,12 +17,23 @@ export default async function SiteLayout({ children }) {
   const s = await getSettings();
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-racing focus:p-3">Skip to content</a>
-      <JsonLd data={businessSchema(s)} /><JsonLd data={websiteSchema(s)} />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-racing focus:p-3"
+      >
+        Skip to content
+      </a>
+      <JsonLd data={businessSchema(s)} />
+      <JsonLd data={websiteSchema(s)} />
       <Header name={s.business_name} logo={s.logo_url} />
-      <main id="main" className="min-h-[60vh]">{children}</main>
+      <main id="main" className="min-h-[60vh]">
+        {children}
+      </main>
       <Footer settings={s} />
-      <FloatingActions whatsapp={whatsappLink(s.whatsapp)} messenger={s.messenger_url} />
+      <FloatingActions
+        whatsapp={whatsappLink(s.whatsapp)}
+        messenger={s.messenger_url}
+      />
     </>
   );
 }
