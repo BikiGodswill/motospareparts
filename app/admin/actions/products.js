@@ -12,7 +12,9 @@ export async function saveProduct(id, _previous, form) {
     const { data, categories, compat, specs } = parseProduct(form);
     const saved = must(await db.rpc("save_product", { p_id: id, p_data: data, p_categories: categories, p_compat: compat, p_specs: specs }));
     const photos = String(form.get("photos") || "").split(",").filter(Boolean);
-    if (!id && photos.length) must(await db.from("product_images").update({ product_id: saved }).in("id", photos).is("product_id", null));
+    // keep the chosen order, so the first photo becomes the main one
+    if (!id) for (const [position, photo] of photos.entries())
+      must(await db.from("product_images").update({ product_id: saved, position }).eq("id", photo).is("product_id", null));
     if (!id) newId = saved;
     revalidatePath("/", "layout");
   });

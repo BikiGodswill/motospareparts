@@ -8,20 +8,22 @@ const VALID = /^(products|library|content)\/[a-z0-9-]+\.(webp|jpg|png|avif)$/;
 // target: "product" (with productId), "library" or "gallery"
 export async function registerUpload(target, productId, file) {
   const { db } = await requireRole();
-  return attempt(async () => {
+  let id = null;
+  const result = await attempt(async () => {
     if (!VALID.test(file.path)) throw new Error("Invalid file path");
     const url = db.storage.from("media").getPublicUrl(file.path).data.publicUrl;
     const size = { width: Number(file.width) || null, height: Number(file.height) || null };
     if (target === "gallery") must(await db.from("gallery_images").insert({ image_url: url, alt: file.alt?.slice(0, 200), ...size }));
     else {
       const last = productId ? must(await db.from("product_images").select("position").eq("product_id", productId).order("position", { ascending: false }).limit(1)) : [];
-      must(await db.from("product_images").insert({
+      id = must(await db.from("product_images").insert({
         product_id: target === "product" ? productId : null, path: file.path, url, alt: file.alt?.slice(0, 200),
         blur_data_url: file.blur?.startsWith("data:image/") ? file.blur.slice(0, 4000) : null, position: (last[0]?.position ?? -1) + 1, ...size,
-      }));
+      }).select("id").single()).id;
     }
     revalidatePath("/", "layout");
   }, "Uploaded");
+  return { ...result, id };
 }
 
 export async function updateImage(id, _previous, form) {

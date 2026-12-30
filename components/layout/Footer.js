@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FaFacebookF, FaInstagram, FaYoutube, FaWhatsapp, FaFacebookMessenger } from "react-icons/fa";
 import { NAV } from "./nav";
-import { LOGO } from "@/lib/utils";
+import { LOGO, whatsappLink } from "@/lib/utils";
 
 export default function Footer({ settings: s }) {
-  const social = [["Facebook", s.facebook_url], ["Instagram", s.instagram_url], ["YouTube", s.youtube_url]].filter(([, url]) => url);
+  const social = [["Facebook", s.facebook_url, FaFacebookF], ["Instagram", s.instagram_url, FaInstagram], ["YouTube", s.youtube_url, FaYoutube],
+    ["WhatsApp", whatsappLink(s.whatsapp), FaWhatsapp], ["Messenger", s.messenger_url, FaFacebookMessenger]].filter(([, url]) => url);
   return (
     <footer className="mt-20 border-t border-racing/30 bg-gradient-to-b from-charcoal to-black pb-24 pt-12 text-sm text-white/65">
       <div className="wrap grid gap-8 md:grid-cols-3">
@@ -20,7 +22,16 @@ export default function Footer({ settings: s }) {
         </nav>
         <div>
           <p className="label">Markets</p><p>{s.markets}</p>
-          <p className="mt-4 flex gap-4">{social.map(([l, url]) => <a key={l} href={url} target="_blank" rel="noopener noreferrer" className="hover:text-racing">{l}</a>)}</p>
+          {social.length > 0 && (
+            <>
+              <p className="label mt-4">Follow us</p>
+              <ul className="flex flex-wrap gap-3">
+                {social.map(([label, url, Icon]) => (
+                  <li key={label}><a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="glass grid h-11 w-11 place-items-center rounded-full text-lg hover:border-racing hover:text-racing"><Icon aria-hidden /></a></li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </footer>

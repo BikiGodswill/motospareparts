@@ -1,5 +1,6 @@
 import ActionForm from "./ActionForm";
 import FieldInput from "./FieldInput";
+import PhotoPicker from "./PhotoPicker";
 import { saveProduct } from "@/app/admin/actions/products";
 import { CONDITION, STOCK } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ export default function ProductForm({ product: p = {}, brands, categories, photo
   const field = (name, label, extra = {}) => <FieldInput field={{ name, label, ...extra }} value={p[name]} options={extra.options} />;
   return (
     <ActionForm action={saveProduct.bind(null, p.id || null)} className="max-w-3xl space-y-4">
-      <input type="hidden" name="photos" value={photos} />
+      {!p.id && <PhotoPicker initial={photos} />}
       {field("name", "Product name", { required: true })}
       {field("slug", "URL slug (blank = from name)")}
       <div className="grid gap-4 sm:grid-cols-2">
