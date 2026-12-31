@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { CONDITION } from "@/lib/utils";
+import { CONDITION, STOCK } from "@/lib/utils";
 
-const years = (v) => [v.year_from, v.year_to].filter(Boolean).join("–");
+const years = (v) => [...new Set([v.year_from, v.year_to].filter(Boolean))].join("–");
 
 export default function Details({ product: p }) {
   const rows = [
     ["SKU", p.sku], ["Part number", p.part_number],
+    ["OEM / OE number", p.oem_number], ["Manufacturer", p.manufacturer], ["Product type", p.product_type],
+    ["Availability", p.listing === "catalogue" ? "Contact us to confirm availability" : STOCK[p.stock_status]],
     ["Category", p.product_categories.length ? p.product_categories.map(({ categories: c }) => <Link key={c.slug} href={`/categories/${c.slug}`} className="mr-2 text-racing">{c.name}</Link>) : null],
     ["Brand", p.brands && <Link href={`/brands/${p.brands.slug}`} className="text-racing">{p.brands.name}</Link>],
     ["Condition", CONDITION[p.condition]], ["Location", p.location],
@@ -21,7 +23,7 @@ export default function Details({ product: p }) {
       {p.product_compatibility.length > 0 && (
         <div className="mt-6">
           <h2 className="mb-2 text-xl font-bold">Vehicle compatibility</h2>
-          <ul className="space-y-1 text-sm text-white/75">{p.product_compatibility.map((v, i) => <li key={i}>{[v.make, v.model, years(v)].filter(Boolean).join(" ")}</li>)}</ul>
+          <ul className="space-y-1 text-sm text-white/75">{p.product_compatibility.map((v, i) => <li key={i}>{[v.make, v.model, years(v), v.engine, v.variant].filter(Boolean).join(" ")}</li>)}</ul>
         </div>
       )}
       {p.tags.length > 0 && <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">{p.tags.map((t) => <li key={t}><Link href={`/search?q=${encodeURIComponent(t)}`} className="glass px-3 py-1 text-xs">{t}</Link></li>)}</ul>}

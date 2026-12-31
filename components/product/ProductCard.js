@@ -21,7 +21,7 @@ export default function ProductCard({ product: p, currency }) {
         <p className="text-xs uppercase tracking-wider text-white/50">{[p.brands?.name, category?.name].filter(Boolean).join(" / ")}</p>
         <h3 className="text-xl font-semibold leading-tight"><Link href={href} className="hover:text-racing">{p.name}</Link></h3>
         {(p.sku || p.part_number) && <p className="text-xs text-white/45">{p.sku ? `SKU ${p.sku}` : `Part ${p.part_number}`}</p>}
-        <div className="mt-auto flex items-end justify-between gap-2"><Price product={p} currency={currency} /><StockBadge status={p.stock_status} /></div>
+        <div className="mt-auto flex items-end justify-between gap-2"><Price product={p} currency={currency} /><StockBadge status={p.stock_status} listing={p.listing} /></div>
         <div className="grid grid-cols-2 gap-2 pt-1">
           <QuoteButton className="btn btn-red !px-3" product={{ id: p.id, name: p.name, price: p.effective_price, currency: p.currency || currency, image: image?.url }} />
           <Link href={href} className="btn btn-dark !px-3 lg:opacity-70 lg:group-hover:opacity-100">View Details</Link>

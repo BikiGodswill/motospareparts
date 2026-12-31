@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { browserDb } from "@/lib/supabase/browser";
 
-const LINKS = [["", "Dashboard"], ["products", "Products"], ["photos", "Photo library"], ["quotes", "Quotes", "manager"], ["categories", "Categories"], ["brands", "Brands"], ["gallery", "Gallery"], ["blog", "Blog"], ["blog-categories", "Blog categories"], ["seo", "Page SEO"], ["redirects", "Redirects"], ["settings", "Settings", "manager"], ["users", "Users", "super"], ["audit", "Audit log", "manager"]];
+const LINKS = [["", "Dashboard"], ["products", "Products"], ["catalogue", "Catalogue"], ["vehicles", "Vehicles"], ["photos", "Photo library"], ["quotes", "Quotes", "manager"], ["categories", "Categories"], ["brands", "Brands"], ["gallery", "Gallery"], ["blog", "Blog"], ["blog-categories", "Blog categories"], ["seo", "Page SEO"], ["redirects", "Redirects"], ["settings", "Settings", "manager"], ["users", "Users", "super"], ["audit", "Audit log", "manager"]];
 
 export default function Sidebar({ role }) {
   const pathname = usePathname();

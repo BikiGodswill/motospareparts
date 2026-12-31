@@ -1,3 +1,7 @@
+import { parseCsv, parseJson } from "../../lib/catalogue/parse.js";
+import { suggestMapping } from "../../lib/catalogue/fields.js";
+import { mapRow, checkRows, parsePrice } from "../../lib/catalogue/rows.js";
+import { isPrivateAddress } from "../../lib/catalogue/fetchImage.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { formatPrice, slugify, whatsappLink, escapeHtml, safeUrl } from "../../lib/utils.js";
@@ -49,4 +53,22 @@ test("a product saves without any price", () => {
   const { data } = parseProduct(form({ price: "", sale_price: "" }));
   assert.equal(data.price, null);
   assert.equal(data.sale_price, null);
+});
+
+test("import rows are mapped without inventing anything", () => {
+  const records = parseCsv('Title,Manufacturer,MPN,Category,Make,Model,Year,Price\n"Shock, rear",Acme,AC-1,Suspension,Yamaha,FZR600,1989-1999,\n"Shock, rear",Acme,ac 1,Suspension,,,,');
+  const mapping = suggestMapping(Object.keys(records[0]));
+  assert.equal(mapping.price, undefined);
+  const trusted = mapRow(records[0], mapping, { trustFitment: true });
+  assert.deepEqual([trusted.name, trusted.price, trusted.compat[0].year_from, trusted.compat[0].year_to], ["Shock, rear", null, 1989, 1999]);
+  assert.equal(mapRow(records[0], mapping).compat.length, 0);
+  assert.equal(checkRows(records.map((r) => mapRow(r, mapping)))[1].duplicate, true);
+  assert.equal(parsePrice("1.299,50 EUR"), 1299.5);
+  assert.equal(parsePrice("Contact for price"), null);
+  assert.equal(parseJson('{"products":[{"name":"A","specifications":{"Length":"330 mm"}}]}')[0].specifications, "Length: 330 mm");
+});
+
+test("image downloads cannot reach private addresses", () => {
+  for (const ip of ["127.0.0.1", "10.1.1.1", "192.168.0.5", "169.254.169.254", "::1", "fd00::1", "::ffff:127.0.0.1"]) assert.equal(isPrivateAddress(ip), true, ip);
+  assert.equal(isPrivateAddress("93.184.216.34"), false);
 });

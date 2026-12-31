@@ -6,7 +6,7 @@ import { attempt, must } from "@/lib/admin/result";
 import { notifyAdmin } from "@/lib/quotes";
 import { quoteRepo } from "@/lib/quoteRepo";
 import { sendEmail } from "@/lib/email/send";
-import { QUOTE_STATUS } from "@/lib/utils";
+import { QUOTE_STATUS, SOURCING } from "@/lib/utils";
 
 export async function setQuoteStatus(id, _previous, form) {
   const { db } = await requireRole(MANAGERS);
@@ -42,4 +42,14 @@ export async function resendNotification(id) {
     revalidatePath("/admin", "layout");
     if (!sent) throw new Error("Email still failed. See the error on this quote.");
   }, "Notification sent");
+}
+
+export async function setSourcing(id, _previous, form) {
+  const { db } = await requireRole(MANAGERS);
+  return attempt(async () => {
+    const sourcing = form.get("sourcing") || null;
+    if (sourcing && !SOURCING[sourcing]) throw new Error("Unknown value");
+    must(await db.from("quote_requests").update({ sourcing }).eq("id", id).select("id").single());
+    revalidatePath("/admin", "layout");
+  });
 }

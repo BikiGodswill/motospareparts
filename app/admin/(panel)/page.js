@@ -14,7 +14,8 @@ export default async function Dashboard({ searchParams }) {
   const cards = await Promise.all([
     ["Total Products", count("products")],
     ["Published Products", count("products", (q) => q.eq("is_published", true).is("archived_at", null))],
-    ["Out of Stock", count("products", (q) => q.eq("stock_status", "out_of_stock").is("archived_at", null))],
+    ["Out of Stock", count("products", (q) => q.eq("listing", "inventory").eq("stock_status", "out_of_stock").is("archived_at", null))],
+    ["Catalogue Only", count("products", (q) => q.eq("listing", "catalogue").is("archived_at", null))],
     ...(manager ? [["Quote Requests", count("quote_requests")], ["New Quotes", count("quote_requests", (q) => q.eq("status", "new"))]] : []),
     ["Gallery Images", count("gallery_images")], ["Categories", count("categories")], ["Brands", count("brands")],
   ].map(async ([label, value]) => [label, await value]));

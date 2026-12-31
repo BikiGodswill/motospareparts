@@ -30,7 +30,7 @@ export default async function Home() {
         <section className="wrap py-10">
           <h2 className="title mb-6">Shop by category</h2>
           <TileGrid
-            items={categories.slice(0, 8)}
+            items={categories.filter((c) => !c.parent_id).slice(0, 8)}
             base="/categories"
             imageKey="image_url"
           />

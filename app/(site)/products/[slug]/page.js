@@ -9,6 +9,7 @@ import ProductGrid from "@/components/product/ProductGrid";
 import QuoteButton from "@/components/quote/QuoteButton";
 import { getProduct, getSettings, missing, searchProducts } from "@/lib/data";
 import { pageMeta, productSchema } from "@/lib/seo";
+import { seoText } from "@/lib/catalogue/seoText";
 
 const sorted = (list) => [...list].sort((a, b) => a.position - b.position);
 
@@ -16,9 +17,10 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) return {};
+  const auto = p.listing === "catalogue" || !p.description ? seoText(p) : null;
   return pageMeta(`/products/${slug}`, {
-    title: p.seo_title || `${p.name}${p.brands ? ` | ${p.brands.name}` : ""}`,
-    description: p.seo_description || p.description?.replace(/[#*[\]]/g, "").slice(0, 155),
+    title: p.seo_title || auto?.title || `${p.name}${p.brands ? ` | ${p.brands.name}` : ""}`,
+    description: p.seo_description || auto?.description || p.description.replace(/[#*[\]]/g, "").slice(0, 155),
     image: sorted(p.product_images)[0]?.url,
   });
 }
@@ -42,7 +44,7 @@ export default async function ProductPage({ params }) {
         <div>
           {p.brands && <p className="text-sm uppercase tracking-widest text-racing">{p.brands.name}</p>}
           <h1 className="title">{p.name}</h1>
-          <div className="my-4 flex items-center gap-4"><Price product={p} currency={s.currency} size="text-4xl" /><StockBadge status={p.stock_status} /></div>
+          <div className="my-4 flex items-center gap-4"><Price product={p} currency={s.currency} size="text-4xl" /><StockBadge status={p.stock_status}  listing={p.listing} /></div>
           <QuoteButton product={quote} className="btn btn-red w-full shadow-glow sm:w-auto" />
           <Details product={p} />
         </div>

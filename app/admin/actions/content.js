@@ -19,6 +19,10 @@ export async function saveResource(key, id, _previous, form) {
       else row[field.name] = raw || null;
       if (field.required && !row[field.name]) throw new Error(`${field.label} is required`);
     }
+    if (key === "categories" && row.parent_id) {
+      const parent = must(await db.from("categories").select("parent_id").eq("id", row.parent_id).single());
+      if (row.parent_id === id || parent.parent_id) throw new Error("The parent must be a different, main category");
+    }
     if (resource.slugFrom) row.slug = slugify(row.slug || row[resource.slugFrom]);
     if (key === "blog" && row.is_published) {
       const old = id ? must(await db.from("blog_posts").select("published_at").eq("id", id).single()) : null;

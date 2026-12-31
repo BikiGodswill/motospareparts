@@ -7,5 +7,5 @@ export const generateMetadata = () => pageMeta("/categories", { title: "Part Cat
 
 export default async function Categories() {
   return (<><PageHero title="Categories" crumbs={[["Categories", "/categories"]]} />
-    <div className="wrap py-10"><TileGrid items={await listCategories()} base="/categories" imageKey="image_url" empty="No categories yet." /></div></>);
+    <div className="wrap py-10"><TileGrid items={(await listCategories()).filter((c) => !c.parent_id)} base="/categories" imageKey="image_url" empty="No categories yet." /></div></>);
 }

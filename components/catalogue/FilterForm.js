@@ -33,7 +33,7 @@ export default function FilterForm({ options, onApplied }) {
       {select("model", "Model", options.models.map((m) => [m, m]))}
       {number("year", "Year")}
       <div className="grid grid-cols-2 gap-2">{number("min", "Min price")}{number("max", "Max price")}</div>
-      {select("stock", "Availability", Object.entries(STOCK))}
+      {select("stock", "Availability", [...Object.entries(STOCK), ["catalogue", "Catalogue (confirm availability)"]])}
       {select("condition", "Condition", Object.entries(CONDITION))}
       {select("sort", "Sort by", [["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["name", "Name"]])}
       <button className="btn btn-red w-full">Apply filters</button>

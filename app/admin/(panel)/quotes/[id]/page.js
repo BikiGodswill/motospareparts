@@ -4,9 +4,9 @@ import ActionForm from "@/components/admin/ActionForm";
 import ActionButton from "@/components/admin/ActionButton";
 import CopyButton from "@/components/admin/CopyButton";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { setQuoteStatus, archiveQuote, deleteQuote, resendNotification } from "@/app/admin/actions/quotes";
+import { setQuoteStatus, archiveQuote, deleteQuote, resendNotification, setSourcing } from "@/app/admin/actions/quotes";
 import { requireRole, MANAGERS } from "@/lib/auth";
-import { QUOTE_STATUS, formatPrice, whatsappLink } from "@/lib/utils";
+import { QUOTE_STATUS, REQUEST_TYPE, SOURCING, formatPrice, whatsappLink } from "@/lib/utils";
 
 export default async function Quote({ params }) {
   const { id } = await params;
@@ -16,7 +16,7 @@ export default async function Quote({ params }) {
   const { data: s } = await db.from("site_settings").select("business_name").single();
   const product = q.product_name_snapshot || "your enquiry";
   const greeting = `Hello ${q.customer_name}, this is ${s.business_name} about your request for ${product}.`;
-  const rows = [["Email", q.customer_email], ["WhatsApp / phone", q.customer_phone], ["Product", q.product_name_snapshot],
+  const rows = [["Email", q.customer_email], ["WhatsApp / phone", q.customer_phone], ["Product", q.product_name_snapshot], ["Request type", REQUEST_TYPE[q.request_type]],
     ["Price at request", q.product_name_snapshot && formatPrice(q.product_price_snapshot, q.currency_snapshot || "USD")],
     ["SKU", q.product_sku_snapshot], ["Received", new Date(q.created_at).toUTCString()], ["Admin email", q.email_status], ["Email error", q.email_error]];
   return (
@@ -33,6 +33,11 @@ export default async function Quote({ params }) {
           {q.products && <Link className="btn btn-dark" href={`/products/${q.products.slug}`}>Open product</Link>}
         </div>
       </section>
+      {q.product_name_snapshot && (
+        <ActionForm action={setSourcing.bind(null, q.id)} submit="Save availability">
+          <label className="block"><span className="label">Can we supply it?</span><select key={q.sourcing || ""} name="sourcing" defaultValue={q.sourcing || ""} className="input"><option value="">Not checked yet</option>{Object.entries(SOURCING).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        </ActionForm>
+      )}
       <ActionForm action={setQuoteStatus.bind(null, q.id)} submit="Update status">
         <label className="block"><span className="label">Status</span><select key={q.status} name="status" defaultValue={q.status} className="input">{Object.entries(QUOTE_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
       </ActionForm>

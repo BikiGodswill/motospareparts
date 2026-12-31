@@ -3,15 +3,21 @@ import { siteUrl } from "@/lib/utils";
 
 export const revalidate = 3600;
 
+// the API returns at most 1000 rows at a time; a sitemap may hold 50,000 addresses
+async function allProducts(db) {
+  const data = [];
+  for (let from = 0; from < 45000; from += 1000) {
+    const page = await db.from("products").select("slug,updated_at,product_images(url)").eq("is_published", true).is("archived_at", null).order("id").range(from, from + 999);
+    data.push(...(page.data || []));
+    if ((page.data || []).length < 1000) break;
+  }
+  return { data };
+}
+
 export default async function sitemap() {
   const db = publicDb();
   const [products, categories, brands, posts] = await Promise.all([
-    db
-      .from("products")
-      .select("slug,updated_at,product_images(url)")
-      .eq("is_published", true)
-      .is("archived_at", null)
-      .limit(5000),
+    allProducts(db),
     db.from("categories").select("slug,updated_at"),
     db.from("brands").select("slug,updated_at"),
     db.from("blog_posts").select("slug,updated_at").eq("is_published", true),
