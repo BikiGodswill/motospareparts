@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Hero from "@/components/home/Hero";
-import TileGrid from "@/components/TileGrid";
+import CategoryShowcase from "@/components/home/CategoryShowcase";
 import ProductGrid from "@/components/product/ProductGrid";
 import QuoteButton from "@/components/quote/QuoteButton";
 import { featuredProducts, getSettings, listCategories } from "@/lib/data";
@@ -24,16 +24,12 @@ export default async function Home() {
             All products
           </Link>
         </div>
-        <ProductGrid products={products} currency={s.currency} />
+        <ProductGrid products={products} currency={s.currency} big />
       </section>
       {categories.length > 0 && (
         <section className="wrap py-10">
           <h2 className="title mb-6">Shop by category</h2>
-          <TileGrid
-            items={categories.filter((c) => !c.parent_id).slice(0, 8)}
-            base="/categories"
-            imageKey="image_url"
-          />
+          <CategoryShowcase categories={categories} currency={s.currency} />
         </section>
       )}
       <section className="wrap py-12">
