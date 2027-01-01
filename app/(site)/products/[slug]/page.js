@@ -51,16 +51,17 @@ export default async function ProductPage({ params }) {
   return (
     <div className="wrap pb-16 pt-28">
       <Link href="/products" className="text-sm text-racing">Back to products</Link>
-      <div className="mt-4 grid gap-8 lg:grid-cols-2">
+      <div className="mt-4 grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="space-y-3">
           {images.length ? images.map((image) => (
             // plain images while the product page is being fixed
-            <img key={image.url} src={image.url} alt={image.alt || p.name} className="w-full object-contain" />
+            <img key={image.url} src={image.url} alt={image.alt || p.name} className="h-auto w-full rounded" />
           )) : <p className="gradient-border p-12 text-center text-white/40">No photo yet</p>}
         </div>
         <div>
           <h1 className="title break-words">{p.name}</h1>
           <p className="my-4 font-display text-3xl font-bold">{formatPrice(p.effective_price, currency)}</p>
+          {p.tags?.includes("estimated-price") && <p className="-mt-3 mb-4 text-sm text-white/55">Estimated price. We confirm the final price in your quote.</p>}
           <QuoteButton product={{ id: p.id, name: p.name, price: p.effective_price, currency, image: images[0]?.url }} className="btn btn-red w-full sm:w-auto" />
           <dl className="mt-6 divide-y divide-white/10 border-y border-white/10">
             {details.map(([label, value], i) => (
