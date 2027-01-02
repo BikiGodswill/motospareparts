@@ -4,17 +4,17 @@ import QuoteButton from "../quote/QuoteButton";
 import StockBadge from "./StockBadge";
 import Price from "./Price";
 
-export default function ProductCard({ product: p, currency }) {
+export default function ProductCard({ product: p, currency, big }) {
   const image = [...(p.product_images || [])].sort((a, b) => a.position - b.position)[0];
   const href = `/products/${p.slug}`;
   const category = p.product_categories?.[0]?.categories;
   return (
     <article className="gradient-border group flex h-full flex-col transition duration-300 hover:-translate-y-1 hover:shadow-glow">
-      <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-br from-graphite to-ink" aria-label={p.name}>
+      <Link href={href} className="relative block aspect-square overflow-hidden bg-gradient-to-br from-graphite to-ink" aria-label={p.name}>
         {image ? (
-          <Image src={image.url} alt={image.alt || p.name} fill sizes="(min-width:1280px) 300px, (min-width:640px) 45vw, 100vw"
+          <Image src={image.url} alt={image.alt || p.name} fill sizes={big ? "(min-width:768px) 50vw, 100vw" : "(min-width:1280px) 300px, (min-width:640px) 45vw, 100vw"}
             placeholder={image.blur_data_url ? "blur" : "empty"} blurDataURL={image.blur_data_url || undefined}
-            className="object-contain transition duration-500 group-hover:scale-105" />
+            className="object-cover transition duration-500 group-hover:scale-105" />
         ) : <span className="grid h-full place-items-center text-sm text-white/40">No photo yet</span>}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">

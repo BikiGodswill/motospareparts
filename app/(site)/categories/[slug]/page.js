@@ -1,5 +1,6 @@
 import PageHero from "@/components/PageHero";
 import Catalogue from "@/components/catalogue/Catalogue";
+import { categoryCover } from "@/lib/covers";
 import { listCategories, missing } from "@/lib/data";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
@@ -21,7 +22,8 @@ const SubCategories = ({ list }) => list.length > 0 && (
 export default async function Category({ params, searchParams }) {
   const { slug } = await params;
   const c = (await find(slug)) || (await missing(`/categories/${slug}`));
-  return (<><PageHero title={c.name} text={c.description} crumbs={[["Categories", "/categories"], [c.name, `/categories/${slug}`]]} />
+  const { image } = await categoryCover(c, await listCategories());
+  return (<><PageHero image={image?.url} title={c.name} text={c.description} crumbs={[["Categories", "/categories"], [c.name, `/categories/${slug}`]]} />
     <SubCategories list={(await listCategories()).filter((x) => x.parent_id === c.id)} />
     <Catalogue params={await searchParams} path={`/categories/${slug}`} fixed={{ category: slug }} /></>);
 }

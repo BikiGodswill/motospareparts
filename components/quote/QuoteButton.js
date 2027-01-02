@@ -19,7 +19,7 @@ export default function QuoteButton({ product, label = "Get Quote", className = 
           <p className="mb-4 mt-1 text-sm text-white/60">Tell us how we can help and our team will get back to you.</p>
           {product && (
             <div className="glass mb-4 flex items-center gap-3 p-3">
-              {product.image && <Image src={product.image} alt="" width={64} height={64} className="h-16 w-16 object-contain" />}
+              {product.image && <Image src={product.image} alt="" width={64} height={64} className="h-16 w-16 object-cover" />}
               <div><p className="font-semibold">{product.name}</p><p className="text-racing">{formatPrice(product.price, product.currency)}</p></div>
             </div>
           )}
